@@ -99,14 +99,47 @@ class MoneyScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
-              if (nextUnSaved.isNotEmpty)
+              if (savedCount > 0)
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Wrap(spacing: 8, runSpacing: 8, children: [
-                    for (final d in nextUnSaved.take(30))
-                      ActionChip(
-                        label: Text(
-                            'Day ${d['day_index']}: LKR ${d['amount']}'),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      icon: const Icon(Icons.undo),
+                      label: const Text('Undo last saved day'),
+                      onPressed: () async {
+                        final saved = state.savingsDays
+                            .where((d) => d['saved'] == 1)
+                            .toList()
+                          ..sort((a, b) => (b['day_index'] as num)
+                              .compareTo(a['day_index'] as num));
+                        if (saved.isEmpty) return;
+                        final last = saved.first;
+                        final ok = await showConfirmDialog(
+                            context,
+                            'Undo day ${last['day_index']}?',
+                            'Mark LKR ${last['amount']} as NOT saved?');
+                        if (!ok) return;
+                        await state.db.db.update(
+                            'savings_days',
+                            {'saved': 0, 'saved_date': null},
+                            where: 'day_index = ?',
+                            whereArgs: [last['day_index']]);
+                        await state.load();
+                      },
+                    ),
+                  ),
+                ),
+              if (nextUnSaved.isNotEmpty)
+                for (final d in nextUnSaved.take(14))
+                  Card(
+                    margin:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
+                    child: ListTile(
+                      leading: CircleAvatar(
+                          child: Text('${d['day_index']}')),
+                      title: Text('Day ${d['day_index']} — LKR ${d['amount']}'),
+                      trailing: FilledButton.tonal(
                         onPressed: () async {
                           final ok = await showConfirmDialog(context,
                               'Mark day ${d['day_index']} saved?',
@@ -114,18 +147,22 @@ class MoneyScreen extends StatelessWidget {
                           if (!ok) return;
                           await state.db.db.update(
                               'savings_days',
-                              {'saved': 1, 'saved_date': dayIso(DateTime.now())},
+                              {
+                                'saved': 1,
+                                'saved_date': dayIso(DateTime.now())
+                              },
                               where: 'day_index = ?',
                               whereArgs: [d['day_index']]);
                           await state.load();
                         },
+                        child: const Text('I saved this'),
                       ),
-                  ]),
-                ),
+                    ),
+                  ),
               const Padding(
                 padding: EdgeInsets.all(16),
                 child: Text(
-                    'Showing the next 30 unsaved days. Adjusting individual amounts (rebalance) arrives with the full plan editor.'),
+                    'Showing the next 14 unsaved days. Money is never marked saved automatically.'),
               ),
             ],
             const SectionTitle('Transactions'),
@@ -144,8 +181,21 @@ class MoneyScreen extends StatelessWidget {
                         color: t['is_income'] == 1 ? Colors.green : Colors.red),
                     title: Text('${t['title']}'),
                     subtitle: Text('${t['date']} · ${t['category']}'),
-                    trailing: Text(
-                        '${t['is_income'] == 1 ? '+' : '-'}${state.currency} ${t['amount']}'),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                            '${t['is_income'] == 1 ? '+' : '-'}${state.currency} ${t['amount']}'),
+                        IconButton(
+                          icon: const Icon(Icons.delete_outline, size: 20),
+                          onPressed: () async {
+                            await state.db.db.delete('transactions',
+                                where: 'id = ?', whereArgs: [t['id']]);
+                            await state.load();
+                          },
+                        ),
+                      ],
+                    ),
                   ),
                 ),
           ],

@@ -7,7 +7,8 @@ void main() {
   testWidgets('design tokens provide light and dark themes', (tester) async {
     expect(AppTokens.theme(Brightness.light).useMaterial3, isTrue);
     expect(AppTokens.theme(Brightness.dark).useMaterial3, isTrue);
-    expect(kModules.length, 14);
+    expect(kModules.length, 10);
+    expect(kModules.map((m) => m.id).toSet().length, 10);
   });
 
   testWidgets('EmptyState renders its message', (tester) async {

@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:sqflite/sqflite.dart' show ConflictAlgorithm;
 import 'package:sayyaf_os/data/app_database.dart';
 import 'package:sayyaf_os/data/app_state.dart';
 import 'package:sayyaf_os/features/shared_widgets.dart';
@@ -70,44 +69,14 @@ class _FocusScreenState extends State<FocusScreen> {
     return '${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
   }
 
-  Future<void> _logWellness() async {
-    final v = await showInputDialog(context, title: 'Today — Wellness OS',
-        hints: [
-          'Water (ml, e.g. 500)',
-          'Sleep last night (hours, e.g. 7.5)',
-          'Mood (e.g. calm)',
-          'Walk minutes',
-        ]);
-    if (v == null) return;
-    final today = dayIso(DateTime.now());
-    final existing = widget.state.wellnessToday;
-    final water = (existing?['water_ml'] as num? ?? 0).toInt() +
-        (int.tryParse(v[0]) ?? 0);
-    await widget.state.db.db.insert(
-      'wellness_logs',
-      {
-        'date': today,
-        'water_ml': water,
-        'sleep_hours': double.tryParse(v[1]) ??
-            existing?['sleep_hours'],
-        'mood': v[2].isEmpty ? (existing?['mood'] ?? '') : v[2],
-        'walk_minutes': int.tryParse(v[3]) ??
-            existing?['walk_minutes'] ??
-            0,
-      },
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
-    await widget.state.load();
-  }
 
   @override
   Widget build(BuildContext context) {
     final state = widget.state;
-    final w = state.wellnessToday;
     return ListenableBuilder(
       listenable: state,
       builder: (context, _) => Scaffold(
-        appBar: AppBar(title: const Text('Focus OS + Wellness OS')),
+        appBar: AppBar(title: const Text('Focus')),
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [
@@ -144,30 +113,6 @@ class _FocusScreenState extends State<FocusScreen> {
                     const SizedBox(height: 8),
                     Text(
                         'Today: ${state.focusMinutesToday} min · All-time sessions: ${state.focusSessions.length}'),
-                  ],
-                ),
-              ),
-            ),
-            const SectionTitle('Wellness today'),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(w == null
-                        ? 'Nothing logged today yet.'
-                        : '💧 Water: ${w['water_ml']} ml\n'
-                            '😴 Sleep: ${w['sleep_hours'] ?? '—'} h\n'
-                            '🙂 Mood: ${(w['mood'] as String?)?.isNotEmpty == true ? w['mood'] : '—'}\n'
-                            '🚶 Walk: ${w['walk_minutes']} min'),
-                    const SizedBox(height: 12),
-                    FilledButton.tonal(
-                        onPressed: _logWellness,
-                        child: const Text('Log wellness')),
-                    const SizedBox(height: 8),
-                    const Text(
-                        'Wellness tracking only — this app does not diagnose medical conditions.'),
                   ],
                 ),
               ),

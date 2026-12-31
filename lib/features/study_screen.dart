@@ -83,21 +83,31 @@ class StudyScreen extends StatelessWidget {
                       },
                     ),
                     title: Text('${t['title']}'),
-                    subtitle: Text('Confidence: ${t['confidence']}/3 — tap to cycle'),
-                    onTap: () async {
-                      final next = (((t['confidence'] as num).toInt()) + 1) % 4;
-                      await state.db.db.update(
-                          'study_topics', {'confidence': next},
-                          where: 'id = ?', whereArgs: [t['id']]);
-                      await state.load();
-                    },
-                    trailing: IconButton(
-                      icon: const Icon(Icons.delete_outline),
-                      onPressed: () async {
-                        await state.db.db.delete('study_topics',
-                            where: 'id = ?', whereArgs: [t['id']]);
-                        await state.load();
-                      },
+                    subtitle: Text('Confidence: ${t['confidence']}/3'),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.trending_up, size: 20),
+                          tooltip: 'Raise confidence',
+                          onPressed: () async {
+                            final next =
+                                (((t['confidence'] as num).toInt()) + 1) % 4;
+                            await state.db.db.update(
+                                'study_topics', {'confidence': next},
+                                where: 'id = ?', whereArgs: [t['id']]);
+                            await state.load();
+                          },
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: () async {
+                            await state.db.db.delete('study_topics',
+                                where: 'id = ?', whereArgs: [t['id']]);
+                            await state.load();
+                          },
+                        ),
+                      ],
                     ),
                   ),
                 ),

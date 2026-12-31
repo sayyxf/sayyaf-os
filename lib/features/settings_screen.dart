@@ -21,7 +21,11 @@ class SettingsScreen extends StatelessWidget {
 
   Future<void> _backup(BuildContext context) async {
     final data = await state.db.exportAll();
-    final dir = await getApplicationDocumentsDirectory();
+    // Prefer app-specific external storage (visible in Files under
+    // Android/data/<package>/files) over private internal storage,
+    // so the user can actually find and copy the backup file.
+    final dir = await getExternalStorageDirectory() ??
+        await getApplicationDocumentsDirectory();
     final stamp = DateTime.now().toIso8601String().replaceAll(':', '-');
     final file = File(p.join(dir.path, 'sayyaf_backup_$stamp.json'));
     // Atomic write: temp file then rename (spec §5.8).
@@ -150,8 +154,9 @@ class SettingsScreen extends StatelessWidget {
             child: Text(
               'SAYYAF OS — Your Personal Life Operating System\n'
               'Made by Sayyaf\n\n'
-              'Version 1.0.0 (Phase 1 foundation). Fully offline-first: no accounts, no telemetry, no cloud sync.\n\n'
-              'Phase 1 includes: Home, Life, Study/Skill, Money + 365-day challenge, Knowledge, Journal, Creator pipeline, Focus/Wellness, Deen (calculated prayer times, Hijri, Dhikr), File records, AI rule assistant + model registry, Insights, universal search, backup/restore.\n\n'
+              'Version 1.1.0 (streamlined). Fully offline-first: no accounts, no telemetry, no cloud sync.\n\n'
+              'Includes: Home, Tasks & Habits, Study, Money + 365-day challenge, Deen (calculated prayer times, Hijri, Dhikr), Notes, Journal, Focus timer, AI rule assistant + model registry, universal search, backup/restore.\n\n'
+              'Removed in v1.1 (clutter/duplicates): Creator OS, Skill OS, File OS, Wellness, Insights tab — their numbers/features were folded into Home, Study and Focus.\n\n'
               'Later phases: native llama.cpp/MLC inference, Quran text/audio packs, Adhan notifications, document picker + PDF indexing, biometric journal lock, Drift migration with FTS5.',
             ),
           ),

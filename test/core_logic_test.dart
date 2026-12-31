@@ -69,6 +69,9 @@ void main() {
       final late = times.nextAfter(DateTime(2026, 12, 31, 23, 59));
       expect(late.$1, 'Fajr');
       expect(late.$2.day, 1); // tomorrow (Jan 1)
+      // Sunrise is not a prayer: after sunrise the next prayer is Dhuhr.
+      final afterSunrise = times.nextAfter(DateTime(2026, 12, 31, 6, 30));
+      expect(afterSunrise.$1, 'Dhuhr');
     });
 
     test('rejects invalid coordinates', () {

@@ -19,7 +19,7 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
       'Body',
       'Tags (comma separated, optional)',
     ]);
-    if (v == null || v.first.isEmpty) return;
+    if (v == null || v.first.isEmpty || !mounted) return;
     await widget.state.db.db.insert('notes', {
       'id': newId(),
       'title': v[0],
@@ -29,6 +29,58 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
       'created_at': nowIso(),
       'updated_at': nowIso(),
     });
+    await widget.state.load();
+  }
+
+  Future<void> _edit(Map<String, Object?> note) async {
+    final titleCtl = TextEditingController(text: '${note['title']}');
+    final bodyCtl = TextEditingController(text: '${note['body'] ?? ''}');
+    final tagsCtl = TextEditingController(text: '${note['tags'] ?? ''}');
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Edit note'),
+        content: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(
+                controller: titleCtl,
+                decoration: const InputDecoration(hintText: 'Title')),
+            const SizedBox(height: 12),
+            TextField(
+                controller: bodyCtl,
+                decoration: const InputDecoration(hintText: 'Body'),
+                maxLines: 5),
+            const SizedBox(height: 12),
+            TextField(
+                controller: tagsCtl,
+                decoration: const InputDecoration(hintText: 'Tags')),
+          ]),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Save')),
+        ],
+      ),
+    );
+    final values = (titleCtl.text.trim(), bodyCtl.text, tagsCtl.text.trim());
+    titleCtl.dispose();
+    bodyCtl.dispose();
+    tagsCtl.dispose();
+    if (ok != true || values.$1.isEmpty) return;
+    await widget.state.db.db.update(
+        'notes',
+        {
+          'title': values.$1,
+          'body': values.$2,
+          'tags': values.$3,
+          'updated_at': nowIso()
+        },
+        where: 'id = ?',
+        whereArgs: [note['id']]);
     await widget.state.load();
   }
 
@@ -77,7 +129,21 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
                                 title: Text('${n['title']}'),
                                 subtitle: Text(
                                     '${n['body'] ?? ''}${(n['tags'] as String?)?.isNotEmpty == true ? '\n🏷 ${n['tags']}' : ''}'),
-                                trailing: IconButton(
+                                onTap: () => _edit(n),
+                                trailing: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    IconButton(
+                                      icon: const Icon(Icons.delete_outline,
+                                          size: 20),
+                                      onPressed: () async {
+                                        await state.db.db.delete('notes',
+                                            where: 'id = ?',
+                                            whereArgs: [n['id']]);
+                                        await state.load();
+                                      },
+                                    ),
+                                    IconButton(
                                   icon: Icon(
                                       n['favorite'] == 1
                                           ? Icons.star
@@ -92,7 +158,9 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
                                         where: 'id = ?',
                                         whereArgs: [n['id']]);
                                     await state.load();
-                                  },
+                                      },
+                                    ),
+                                  ],
                                 ),
                               ),
                             ),

@@ -26,8 +26,11 @@ class PrayerTimes {
       ];
 
   /// Next prayer (including tomorrow's Fajr) after [now].
+  /// Sunrise is *not* a prayer, so it is skipped here (it is still
+  /// shown in the timetable).
   (String, DateTime) nextAfter(DateTime now) {
     for (final (name, t) in ordered) {
+      if (name == 'Sunrise') continue;
       if (t.isAfter(now)) return (name, t);
     }
     return ('Fajr', fajr.add(const Duration(days: 1)));

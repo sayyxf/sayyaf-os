@@ -224,6 +224,30 @@ class _AiScreenState extends State<AiScreen> {
                     ),
                 ],
               ),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+              child: Row(
+                children: [
+                  for (final s in [
+                    "today's plan",
+                    'savings',
+                    'study',
+                    'add task: Revise ICT',
+                  ])
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ActionChip(
+                        label: Text(s),
+                        onPressed: () {
+                          _controller.text = s;
+                          _send();
+                        },
+                      ),
+                    ),
+                ],
+              ),
+            ),
             Padding(
               padding: const EdgeInsets.all(12),
               child: Row(

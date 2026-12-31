@@ -41,8 +41,8 @@ class DeenScreen extends StatelessWidget {
           return row.isEmpty ? 0 : (row.first['count'] as num).toInt();
         }
 
-        Future<void> bumpDhikr(String phrase) async {
-          final next = dhikrCount(phrase) + 1;
+        Future<void> bumpDhikr(String phrase, {int by = 1}) async {
+          final next = dhikrCount(phrase) + by;
           await state.db.db.insert(
               'dhikr_logs', {'date': today, 'phrase': phrase, 'count': next},
               conflictAlgorithm: ConflictAlgorithm.replace);
@@ -115,11 +115,53 @@ class DeenScreen extends StatelessWidget {
                 Card(
                   margin:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                  child: ListTile(
-                    title: Text(phrase),
-                    trailing: Text('${dhikrCount(phrase)}',
-                        style: Theme.of(context).textTheme.titleLarge),
-                    onTap: () => bumpDhikr(phrase),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                                child: Text(phrase,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium)),
+                            Text('${dhikrCount(phrase)}',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleLarge
+                                    ?.copyWith(fontWeight: FontWeight.w700)),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            for (final step in [1, 33, 99])
+                              Padding(
+                                padding:
+                                    const EdgeInsets.only(right: 8),
+                                child: FilledButton.tonal(
+                                  onPressed: () =>
+                                      bumpDhikr(phrase, by: step),
+                                  child: Text('+$step'),
+                                ),
+                              ),
+                            const Spacer(),
+                            if (dhikrCount(phrase) > 0)
+                              TextButton(
+                                onPressed: () async {
+                                  await state.db.db.delete('dhikr_logs',
+                                      where: 'date = ? AND phrase = ?',
+                                      whereArgs: [today, phrase]);
+                                  await state.load();
+                                },
+                                child: const Text('Reset'),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               const Padding(

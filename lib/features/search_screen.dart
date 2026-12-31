@@ -12,10 +12,13 @@ class SearchScreen extends StatefulWidget {
 class _SearchScreenState extends State<SearchScreen> {
   List<({String kind, String title, String subtitle})> _results = [];
   bool _searched = false;
+  int _runToken = 0;
 
   Future<void> _run(String q) async {
+    final token = ++_runToken;
     final r = await widget.state.search(q);
-    if (!mounted) return;
+    // Ignore stale results from earlier keystrokes.
+    if (!mounted || token != _runToken) return;
     setState(() {
       _results = r;
       _searched = true;

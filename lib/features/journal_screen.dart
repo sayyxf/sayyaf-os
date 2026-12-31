@@ -28,6 +28,59 @@ class JournalScreen extends StatelessWidget {
     await state.load();
   }
 
+  Future<void> _edit(BuildContext context, Map<String, Object?> entry) async {
+    final fields = ['title', 'body', 'mood', 'tags'];
+    final hints = ['Title', 'Body', 'Mood', 'Tags'];
+    final ctls = fields
+        .map((f) => TextEditingController(text: '${entry[f] ?? ''}'))
+        .toList();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Edit entry'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var i = 0; i < hints.length; i++)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: TextField(
+                      controller: ctls[i],
+                      decoration: InputDecoration(hintText: hints[i]),
+                      maxLines: i == 1 ? 4 : 1),
+                ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Save')),
+        ],
+      ),
+    );
+    final values = ctls.map((c) => c.text.trim()).toList();
+    for (final c in ctls) {
+      c.dispose();
+    }
+    if (ok != true || values.first.isEmpty) return;
+    await state.db.db.update(
+        'journal_entries',
+        {
+          'title': values[0],
+          'body': values[1],
+          'mood': values[2],
+          'tags': values[3]
+        },
+        where: 'id = ?',
+        whereArgs: [entry['id']]);
+    await state.load();
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -57,6 +110,18 @@ class JournalScreen extends StatelessWidget {
                     title: Text('${j['title']}'),
                     subtitle: Text(
                         '${j['date']}${(j['mood'] as String?)?.isNotEmpty == true ? ' · ${j['mood']}' : ''}\n${j['body'] ?? ''}'),
+                    onTap: () => _edit(context, j),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: () async {
+                        final ok = await showConfirmDialog(context,
+                            'Delete entry?', 'Delete "${j['title']}"?');
+                        if (!ok) return;
+                        await state.db.db.delete('journal_entries',
+                            where: 'id = ?', whereArgs: [j['id']]);
+                        await state.load();
+                      },
+                    ),
                   ),
                 ),
           ],

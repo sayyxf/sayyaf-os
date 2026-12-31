@@ -50,30 +50,33 @@ class AppTokens {
   }
 }
 
-/// The 14 modules (spec §4). `phase1` = fully working in this build;
-/// others are registered in navigation with an honest roadmap screen.
+/// The kept modules (v1.1 streamlined set).
+/// Removed in v1.1 after user-facing analysis: Creator OS, Skill OS
+/// (duplicate of Study subjects), File OS (records-only, no picker),
+/// Wellness OS (folded away — it was buried inside Focus), and the
+/// Insights tab (its numbers already live on Home). Their tables remain
+/// in the database for backup compatibility but have no UI.
 class ModuleDef {
-  const ModuleDef(this.id, this.title, this.icon, this.phase1, this.subtitle);
+  const ModuleDef(this.id, this.title, this.icon, this.color, this.subtitle);
   final String id;
   final String title;
   final IconData icon;
-  final bool phase1;
+  final Color color;
   final String subtitle;
 }
 
 const kModules = <ModuleDef>[
-  ModuleDef('home', 'Home OS', Icons.home_rounded, true, 'Command centre'),
-  ModuleDef('study', 'Study OS', Icons.school_rounded, true, 'Subjects, topics, revision'),
-  ModuleDef('creator', 'Creator OS', Icons.video_call_rounded, true, 'Content pipeline'),
-  ModuleDef('skill', 'Skill OS', Icons.code_rounded, true, 'Roadmaps tracked as topics*'),
-  ModuleDef('money', 'Money OS', Icons.account_balance_wallet_rounded, true, 'LKR + 365-day challenge'),
-  ModuleDef('life', 'Life OS', Icons.today_rounded, true, 'Tasks, habits, planner'),
-  ModuleDef('deen', 'Deen OS', Icons.mosque_rounded, true, 'Prayer, Hijri, Dhikr'),
-  ModuleDef('knowledge', 'Knowledge OS', Icons.lightbulb_rounded, true, 'Notes & references'),
-  ModuleDef('focus', 'Focus OS', Icons.timer_rounded, true, 'Pomodoro & deep work'),
-  ModuleDef('wellness', 'Wellness OS', Icons.favorite_rounded, true, 'Sleep, water, mood'),
-  ModuleDef('files', 'File OS', Icons.folder_rounded, true, 'Local document records'),
-  ModuleDef('journal', 'Journal OS', Icons.book_rounded, true, 'Private journal'),
-  ModuleDef('ai', 'AI Command Centre', Icons.smart_toy_rounded, true, 'Offline rule assistant'),
-  ModuleDef('settings', 'System Settings', Icons.settings_rounded, true, 'Profile, backup, privacy'),
+  ModuleDef('home', 'Home', Icons.home_rounded, Color(0xFF0E7C66), 'Your day at a glance'),
+  ModuleDef('life', 'Tasks & Habits', Icons.today_rounded, Color(0xFF7C5CFF), 'To-dos, priorities, streaks'),
+  ModuleDef('study', 'Study', Icons.school_rounded, Color(0xFF2D9CDB), 'Subjects & topics'),
+  ModuleDef('money', 'Money', Icons.account_balance_wallet_rounded, Color(0xFF27AE60), 'LKR + 365-day savings'),
+  ModuleDef('deen', 'Deen', Icons.mosque_rounded, Color(0xFFC9A227), 'Prayer · Hijri · Dhikr'),
+  ModuleDef('knowledge', 'Notes', Icons.lightbulb_rounded, Color(0xFFF2994A), 'Capture & find knowledge'),
+  ModuleDef('journal', 'Journal', Icons.book_rounded, Color(0xFFEB5757), 'Private reflections'),
+  ModuleDef('focus', 'Focus', Icons.timer_rounded, Color(0xFF56CCF2), 'Pomodoro timer'),
+  ModuleDef('ai', 'AI Assistant', Icons.smart_toy_rounded, Color(0xFF9B51E0), 'Offline helper'),
+  ModuleDef('settings', 'Settings', Icons.settings_rounded, Color(0xFF828282), 'Backup, theme, privacy'),
 ];
+
+ModuleDef moduleById(String id) =>
+    kModules.firstWhere((m) => m.id == id, orElse: () => kModules.first);

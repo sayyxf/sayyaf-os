@@ -34,7 +34,7 @@
 - 🎯 **365-Day Savings Challenge** — LKR 100,000 guaranteed exactly, LKR 50–500/day, mathematically constrained
 - 🕌 **Deen OS built in** — calculated prayer times, Hijri calendar, Dhikr counter, Ramadan countdown
 - 🤖 **Honest local AI assistant** — summarises *your real records*, proposes actions, executes **only after your confirmation**
-- 📊 **Real insights only** — statistics computed from your stored data; nothing is fabricated or estimated
+- 🏠 **Home shows real numbers only** — statistics computed from your stored data; nothing is fabricated or estimated
 - 💾 **Local backup & restore** — atomic JSON export/import, with overwrite confirmation
 - 🎨 **Premium minimal design system** — centralised design tokens, light & dark themes, 5-tab navigation
 
@@ -46,24 +46,20 @@
 |---|--------|--------------|
 | 1 | **Home OS** | Personal command centre — greeting, today's priorities, open/due tasks, study %, focus minutes, savings progress, next prayer, daily summary. Every number comes from real database rows. |
 | 2 | **Study OS** | Subjects (ICT, Engineering Technology, Science for Technology pre-seeded), topics with completion + confidence (0–3), exam dates, overall progress %. Custom subjects welcome. |
-| 3 | **Creator OS** | Full content pipeline: `IDEA → RESEARCH → SCRIPT → VOICEOVER → ASSETS → EDITING → THUMBNAIL → QUALITY CHECK → SCHEDULED → PUBLISHED` with one-tap stage advance, deadlines and notes. |
-| 4 | **Skill OS** | Learning roadmaps for programming, web/app development, AI, English… tracked with the same subject/topic engine. |
-| 5 | **Money OS** | Income/expense tracking (LKR default, configurable currency), balance, categories — plus the **365-Day Savings Challenge**: `generateSavingsPlan()` guarantees every day is LKR 50–500 and the total is **exactly LKR 100,000**; `rebalancePlan()` preserves the total after edits. Money is marked saved **only when you tap it** — never automatically. |
-| 6 | **Life OS** | Tasks with priority, due dates and completion; habits with daily check-in and streak calculation. |
-| 7 | **Deen OS** | Offline prayer-time calculation (NOAA solar approximation), next-prayer countdown, prayer check-off per day, Dhikr counter (SubḥānAllāh / Alḥamdulillāh / Allāhu Akbar), tabular Hijri calendar + Ramadan countdown. Location & Asr method are editable. *Calculated times may differ by a few minutes from your local mosque — the app says so and always defers to your mosque timetable.* |
-| 8 | **Knowledge OS** | Notes with body, tags, favourites and instant local search. |
-| 9 | **Focus OS** | Pomodoro timer (15/25/50/90 min) driven by wall-clock end time — survives app suspension better than tick-counting — with session history and daily totals. |
-| 10 | **Wellness OS** | Water, sleep, mood and walking logs. Wellness tracking only — **no medical diagnosis**. |
-| 11 | **File OS** | Local document records with category/path/notes (system picker + PDF indexing in the roadmap). |
-| 12 | **Journal OS** | Private daily journal with mood & tags, stored only on-device and never sent to any AI/cloud service. |
-| 13 | **AI Command Centre** | Rule-based offline assistant over your real records ("today's plan", "savings", "study"…), **propose → confirm → save** action flow for tasks/notes/journal, editable local AI memory, and a GGUF model registry (native llama.cpp/MLC inference is on the roadmap — the app never fakes inference). |
-| 14 | **System Settings** | Profile, theme (system/light/dark), currency, prayer location & method, backup/restore, about. |
+| 3 | **Money OS** | Income/expense tracking (LKR default, configurable currency), balance, categories — plus the **365-Day Savings Challenge**: `generateSavingsPlan()` guarantees every day is LKR 50–500 and the total is **exactly LKR 100,000**; `rebalancePlan()` preserves the total after edits. Money is marked saved **only when you tap it** — never automatically. |
+| 4 | **Life OS** | Tasks with priority, a real date picker, tap-to-edit and completion; habits with daily check-in, streaks and undo. |
+| 5 | **Deen OS** | Offline prayer-time calculation (NOAA solar approximation), next-prayer countdown, prayer check-off per day, Dhikr counter (SubḥānAllāh / Alḥamdulillāh / Allāhu Akbar), tabular Hijri calendar + Ramadan countdown. Location & Asr method are editable. *Calculated times may differ by a few minutes from your local mosque — the app says so and always defers to your mosque timetable.* |
+| 6 | **Knowledge OS** | Notes with body, tags, favourites, edit/delete and instant local search. |
+| 7 | **Focus OS** | Pomodoro timer (15/25/50/90 min) driven by wall-clock end time — survives app suspension better than tick-counting — with session history and daily totals. |
+| 8 | **Journal OS** | Private daily journal with mood & tags, edit/delete, stored only on-device and never sent to any AI/cloud service. |
+| 9 | **AI Command Centre** | Rule-based offline assistant over your real records ("today's plan", "savings", "study"…), **propose → confirm → save** action flow for tasks/notes/journal, editable local AI memory, and a GGUF model registry (native llama.cpp/MLC inference is on the roadmap — the app never fakes inference). |
+| 10 | **System Settings** | Profile, theme (system/light/dark), currency, prayer location & method, backup/restore, about. |
 
 ### Global systems
 
 - 🔎 **Universal search** — one search box across tasks, notes, topics, transactions, journal, projects and files
 - ➕ **Quick capture** — the `+` button creates tasks, notes, journal entries and expenses from anywhere
-- 📈 **Insights** — last-7-days focus/prayer/habit stats and money totals from stored rows only; empty data is shown honestly as empty
+- 🏠 **Home summary** — today's tasks, study %, focus minutes, savings and next prayer, all from stored rows; empty data is shown honestly as empty
 
 ---
 
@@ -92,9 +88,8 @@ lib/
 │   └── app_state.dart         # App state, real-record aggregates, universal search
 └── features/                  # One presentation layer per module
     ├── home_screen.dart  life_screen.dart  study_screen.dart  money_screen.dart
-    ├── creator_screen.dart  deen_screen.dart  knowledge_screen.dart
-    ├── focus_screen.dart  journal_screen.dart  files_screen.dart
-    ├── ai_screen.dart  insights_screen.dart  modules_screen.dart
+    ├── deen_screen.dart  knowledge_screen.dart  focus_screen.dart
+    ├── journal_screen.dart  ai_screen.dart  modules_screen.dart
     ├── search_screen.dart  settings_screen.dart  shared_widgets.dart
 ```
 
@@ -171,6 +166,8 @@ prayer-time ordering and Colombo plausibility (Fajr ≈ 05:06, Maghrib ≈ 18:04
 ---
 
 ## 🗺️ Roadmap
+
+> **v1.1.0 streamlined the app**: Creator OS, Skill OS, File OS, Wellness and the Insights tab were removed after user-facing analysis — they were duplicates, records-only, or already covered by Home/Study/Focus. Their database tables remain for backup compatibility but have no UI.
 
 - [ ] Native local LLM inference (llama.cpp / MLC) behind the existing model-adapter registry
 - [ ] Quran packs: verified Arabic text, Tamil + English translations, bookmarks, offline audio (downloadable, integrity-checked)

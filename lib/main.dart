@@ -4,7 +4,6 @@ import 'package:sayyaf_os/data/app_database.dart';
 import 'package:sayyaf_os/data/app_state.dart';
 import 'package:sayyaf_os/features/ai_screen.dart';
 import 'package:sayyaf_os/features/home_screen.dart';
-import 'package:sayyaf_os/features/insights_screen.dart';
 import 'package:sayyaf_os/features/modules_screen.dart';
 import 'package:sayyaf_os/features/search_screen.dart';
 import 'package:sayyaf_os/features/settings_screen.dart';
@@ -136,14 +135,15 @@ class _ShellState extends State<Shell> {
   @override
   Widget build(BuildContext context) {
     final state = widget.state;
+    void openModule(String id) => Navigator.push(context,
+        MaterialPageRoute(builder: (_) => modulePage(state, id)));
     final pages = [
-      HomeScreen(state),
+      HomeScreen(state, onOpenModule: openModule),
       ModulesScreen(state),
       AiScreen(state),
-      InsightsScreen(state),
       SettingsScreen(state, embedded: true),
     ];
-    final titles = ['SAYYAF OS', 'Modules', 'AI Assistant', 'Insights', 'Settings'];
+    final titles = ['SAYYAF OS', 'Modules', 'AI Assistant', 'Settings'];
 
     return Scaffold(
       appBar: AppBar(
@@ -186,10 +186,6 @@ class _ShellState extends State<Shell> {
               icon: Icon(Icons.smart_toy_outlined),
               selectedIcon: Icon(Icons.smart_toy),
               label: 'AI'),
-          NavigationDestination(
-              icon: Icon(Icons.insights_outlined),
-              selectedIcon: Icon(Icons.insights),
-              label: 'Insights'),
           NavigationDestination(
               icon: Icon(Icons.settings_outlined),
               selectedIcon: Icon(Icons.settings),
